@@ -1,10 +1,12 @@
 # Savepoint Batch
 
-![Package logo](vendor/savepoint_batch/assets/logo.png)
+![Turquoise-browed motmot](vendor/savepoint_batch/assets/logo.png)
 
 Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close.
 
-Data systems and queues · framework · 0.1.1
+Data systems and queues · framework · 0.1.2
+
+Framework bird: Turquoise-browed motmot.
 
 ## Drive the workflow
 
@@ -38,10 +40,10 @@ Run `blyxc native-run main.blyx` to reproduce `expected.txt`. Run `blyxc native-
 ## Try the published project
 
 ```sh
-nest demo savepoint_batch@0.1.1
+nest demo savepoint_batch@0.1.2
 blyxc native-run savepoint_batch-demo/main.blyx
 ```
 
-Install with `nest add savepoint_batch@0.1.1` and import `vendor::savepoint_batch::savepoint_batch`.
+Install with `nest add savepoint_batch@0.1.2` and import `vendor::savepoint_batch::savepoint_batch`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)
