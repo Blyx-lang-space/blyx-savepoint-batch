@@ -1,0 +1,27 @@
+{
+  "savepoint_batch_start": {
+    "prefix": "savepoint_batch_start",
+    "body": "savepoint_batch_start()",
+    "description": "Savepoint Batch \u00b7 Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close."
+  },
+  "savepoint_batch_step": {
+    "prefix": "savepoint_batch_step",
+    "body": "savepoint_batch_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Savepoint Batch \u00b7 Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close."
+  },
+  "savepoint_batch_command": {
+    "prefix": "savepoint_batch_command",
+    "body": "savepoint_batch_command(${1:snapshot})",
+    "description": "Savepoint Batch \u00b7 Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close."
+  },
+  "savepoint_batch_replay": {
+    "prefix": "savepoint_batch_replay",
+    "body": "savepoint_batch_replay(${1:events}, ${2:values})",
+    "description": "Savepoint Batch \u00b7 Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close."
+  },
+  "Import savepoint_batch": {
+    "prefix": "use_savepoint_batch",
+    "body": "use vendor::savepoint_batch::savepoint_batch;",
+    "description": "Import the installed Savepoint Batch module"
+  }
+}

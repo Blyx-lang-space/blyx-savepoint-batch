@@ -1,0 +1,65 @@
+// Control a nested transaction using a savepoint depth and reject outer commit before nested scopes close.
+use std::cli;
+
+pub fn savepoint_batch_start() -> vector { [0, 0, 0] }
+
+pub fn savepoint_batch_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 3.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 7.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "begin" {
+            return [1, 0.0, 1]; // open_transaction
+        }
+    }
+    // active
+    if phase == 1.0 {
+        if event == "save" {
+            if saved > 9007199254740991.0 - 1.0 { return [phase, saved, 0]; }
+            return [1, saved+1.0, 2]; // create_savepoint
+        }
+        if event == "rewind" && saved>0.0 {
+            return [1, saved-1.0, 3]; // rollback_savepoint
+        }
+        if event == "merge" && saved>0.0 {
+            return [1, saved-1.0, 4]; // release_savepoint
+        }
+        if event == "commit" && saved==0.0 {
+            return [2, 0.0, 5]; // commit_transaction
+        }
+        if event == "abort" {
+            return [2, 0.0, 6]; // rollback_transaction
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn savepoint_batch_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "open_transaction"; }
+    if action == 2.0 { return "create_savepoint"; }
+    if action == 3.0 { return "rollback_savepoint"; }
+    if action == 4.0 { return "release_savepoint"; }
+    if action == 5.0 { return "commit_transaction"; }
+    if action == 6.0 { return "rollback_transaction"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn savepoint_batch_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = savepoint_batch_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = savepoint_batch_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}
