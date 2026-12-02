@@ -1,0 +1,59 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use savepoint_batch;
+
+pub fn savepoint_batch_verify_install() -> i64 {
+    let mut state = savepoint_batch_start();
+    state = savepoint_batch_step(state, "begin", 0.0);
+    if (savepoint_batch_command(state)) != "open_transaction" { return 1; }
+    state = savepoint_batch_step(state, "save", 0.0);
+    if (savepoint_batch_command(state)) != "create_savepoint" { return 2; }
+    state = savepoint_batch_step(state, "commit", 0.0);
+    if (savepoint_batch_command(state)) != "reject" { return 3; }
+    state = savepoint_batch_step(state, "rewind", 0.0);
+    if (savepoint_batch_command(state)) != "rollback_savepoint" { return 4; }
+    state = savepoint_batch_step(state, "commit", 0.0);
+    if (savepoint_batch_command(state)) != "commit_transaction" { return 5; }
+    if (len(savepoint_batch_step([], "bad", 0.0))) != 0 { return 6; }
+    if (savepoint_batch_command(savepoint_batch_step(savepoint_batch_start(), "unrecognized", 0.0))) != "reject" { return 7; }
+    if (len(savepoint_batch_replay(args_new(), [1]))) != 0 { return 8; }
+    let mut events = args_new();
+    events = args_push(events, "begin");
+    events = args_push(events, "save");
+    events = args_push(events, "rewind");
+    events = args_push(events, "commit");
+    if (savepoint_batch_command(savepoint_batch_replay(events, [0, 0, 0, 0]))) != "commit_transaction" { return 9; }
+    let branch_0 = savepoint_batch_step([0, 0, 0], "begin", 0.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && savepoint_batch_command(branch_0) == "open_transaction") != true { return 10; }
+    let branch_1 = savepoint_batch_step([1, 0, 0], "save", 0.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && savepoint_batch_command(branch_1) == "create_savepoint") != true { return 11; }
+    let branch_2 = savepoint_batch_step([1, 1, 0], "rewind", 0.0);
+    if (at(branch_2, 0) == 1.0 && at(branch_2, 1) == 0.0 && savepoint_batch_command(branch_2) == "rollback_savepoint") != true { return 12; }
+    let branch_3 = savepoint_batch_step([1, 1, 0], "merge", 0.0);
+    if (at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && savepoint_batch_command(branch_3) == "release_savepoint") != true { return 13; }
+    let branch_4 = savepoint_batch_step([1, 0, 0], "commit", 0.0);
+    if (at(branch_4, 0) == 2.0 && at(branch_4, 1) == 0.0 && savepoint_batch_command(branch_4) == "commit_transaction") != true { return 14; }
+    let branch_5 = savepoint_batch_step([1, 0, 0], "abort", 0.0);
+    if (at(branch_5, 0) == 2.0 && at(branch_5, 1) == 0.0 && savepoint_batch_command(branch_5) == "rollback_transaction") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn savepoint_batch_check_name(code: i64) -> str {
+    if code == 1 { return "begin 0.0: open_transaction"; }
+    if code == 2 { return "save 0.0: create_savepoint"; }
+    if code == 3 { return "commit 0.0: reject"; }
+    if code == 4 { return "rewind 0.0: rollback_savepoint"; }
+    if code == 5 { return "commit 0.0: commit_transaction"; }
+    if code == 6 { return "len(savepoint_batch_step([], \"bad\", 0.0))"; }
+    if code == 7 { return "savepoint_batch_command(savepoint_batch_step(savepoint_batch_start(), \"unrecognized\", 0.0))"; }
+    if code == 8 { return "len(savepoint_batch_replay(args_new(), [1]))"; }
+    if code == 9 { return "savepoint_batch_command(savepoint_batch_replay(events, [0, 0, 0, 0]))"; }
+    if code == 10 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && savepoint_batch_command(branch_0) == \"open_transaction\""; }
+    if code == 11 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && savepoint_batch_command(branch_1) == \"create_savepoint\""; }
+    if code == 12 { return "at(branch_2, 0) == 1.0 && at(branch_2, 1) == 0.0 && savepoint_batch_command(branch_2) == \"rollback_savepoint\""; }
+    if code == 13 { return "at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && savepoint_batch_command(branch_3) == \"release_savepoint\""; }
+    if code == 14 { return "at(branch_4, 0) == 2.0 && at(branch_4, 1) == 0.0 && savepoint_batch_command(branch_4) == \"commit_transaction\""; }
+    if code == 15 { return "at(branch_5, 0) == 2.0 && at(branch_5, 1) == 0.0 && savepoint_batch_command(branch_5) == \"rollback_transaction\""; }
+    ""
+}

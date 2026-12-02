@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = savepoint_batch_verify_install();
+    if failed != 0 {
+        stderr_line("savepoint_batch: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(savepoint_batch_check_name(failed));
+        process_exit(1);
+    }
+    println!("savepoint_batch: installation checks passed");
+}
