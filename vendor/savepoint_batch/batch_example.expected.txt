@@ -1,0 +1,4 @@
+Accepted events before retry
+1
+open_transaction
+commit_transaction
